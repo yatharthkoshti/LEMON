@@ -6,7 +6,7 @@ import { getAnalytics, isSupported, Analytics } from 'firebase/analytics';
 const env = (import.meta as unknown as { env?: Record<string, string | undefined> }).env ?? {};
 
 export const firebaseConfig = {
-  apiKey: env.VITE_FIREBASE_API_KEY || 'AIzaSyD8nFMUhsVu3-dhAeBR5WyXo4ZY-ZdqCa4',
+  apiKey: env.VITE_FIREBASE_API_KEY || '',
   authDomain: env.VITE_FIREBASE_AUTH_DOMAIN || 'digital-labour-naka.firebaseapp.com',
   projectId: env.VITE_FIREBASE_PROJECT_ID || 'digital-labour-naka',
   storageBucket: env.VITE_FIREBASE_STORAGE_BUCKET || 'digital-labour-naka.firebasestorage.app',
