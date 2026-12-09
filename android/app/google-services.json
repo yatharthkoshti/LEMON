@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "284515753358",
+    "project_id": "digital-labour-naka",
+    "storage_bucket": "digital-labour-naka.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:284515753358:android:f36bd85053ae7f39a158df",
+        "android_client_info": {
+          "package_name": "com.lemon.digital_labour_naka"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCzybiK5SxWa8_ZhxtXCIkEnTFFfBRNA30"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
