@@ -12,7 +12,20 @@
           "package_name": "com.lemon.digital_labour_naka"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "284515753358-pqpb6jb4asqguuret4n37s04c8bdpjcf.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.lemon.digital_labour_naka",
+            "certificate_hash": "e30927b851e59e737e0f8058e80342cb2d31d092"
+          }
+        },
+        {
+          "client_id": "284515753358-koq1cj7ke6qspinu0tgegl71m3r1pi1h.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyCzybiK5SxWa8_ZhxtXCIkEnTFFfBRNA30"
@@ -20,7 +33,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "284515753358-koq1cj7ke6qspinu0tgegl71m3r1pi1h.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }
