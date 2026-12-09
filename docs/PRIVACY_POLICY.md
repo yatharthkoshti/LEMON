@@ -5,7 +5,7 @@
 **Contact:** `lemonabuses@gmail.com`
 
 ## 1. Information We Collect
-- **Account & Identity Info**: Google email address (via Firebase Google Sign-In), 10-digit mobile phone number (via Firebase Phone OTP), name, gender, and selected role (Worker or Job Poster).
+- **Account & Identity Info**: Google email address (via Firebase Google Sign-In), 10-digit mobile phone number (for further communication & account linking), name, gender, and selected role (Worker or Job Poster).
 - **Government ID Verification (Aadhaar)**: Mandatory for Job Posters and optional for Workers. Aadhaar numbers are **masked (`XXXX-XXXX-1234`)** and stored with a **SHA-256 hash** for uniqueness; raw 12-digit Aadhaar numbers are never displayed to other users.
 - **Profile Photo (Live Selfie)**: Compressed on-device to `100×100 px` (`< 100 KB` JPEG) and stored in Supabase Storage (`profile_photos` / `worker_photos` / `poster_photos`).
 - **Location & Naka Selection**: Selected Naka hub (e.g., Akhbar Nagar, Ghatlodia, Paldi, Palak, Gurukul, Sarkhej) and job-site GPS coordinates selected by Job Posters.

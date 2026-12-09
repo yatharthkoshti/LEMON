@@ -22,11 +22,11 @@ import {
   saveRecordToCloud,
   verifyAdminLogin
 } from '../services/cloudSync';
-import { sendOtp, signInWithGoogleAuth, verifyOtpCode } from '../services/otpService';
+import { signInWithGoogleAuth } from '../services/otpService';
 import { ADMIN_EMAILS, db } from '../config/firebase';
 import { doc, setDoc } from 'firebase/firestore';
 
-type AuthStep = 'google' | 'phone' | 'otp' | 'role' | 'photo';
+type AuthStep = 'google' | 'phone' | 'role' | 'photo';
 
 export const AuthScreen: React.FC = () => {
   const { t } = useTranslation();
@@ -55,7 +55,6 @@ export const AuthScreen: React.FC = () => {
 
   const [step, setStep] = useState<AuthStep>(googleEmail ? 'phone' : 'google');
   const [phoneNumber, setPhoneNumber] = useState('');
-  const [otpCode, setOtpCode] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
   // Camera state
@@ -232,7 +231,7 @@ export const AuthScreen: React.FC = () => {
     setStep('role');
   };
 
-  const handleSendOtp = async (e?: React.FormEvent) => {
+  const handleContinueWithPhone = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     const cleanPhone = phoneNumber.trim().replace(/\D/g, '').slice(-10);
     if (cleanPhone.length !== 10) {
@@ -242,33 +241,6 @@ export const AuthScreen: React.FC = () => {
 
     setIsLoading(true);
     try {
-      const otpRes = await sendOtp(cleanPhone);
-      if (otpRes.success) {
-        showToast('✓ OTP sent via Firebase!', 'success');
-        setStep('otp');
-      } else {
-        showToast(otpRes.error || 'Could not send OTP. Check Firebase Phone Auth setup.', 'error');
-      }
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const handleVerifyOtp = async (e?: React.FormEvent) => {
-    if (e) e.preventDefault();
-    const cleanPhone = phoneNumber.trim().replace(/\D/g, '').slice(-10);
-    if (otpCode.trim().length !== 6) {
-      showToast('Enter the 6-digit OTP', 'error');
-      return;
-    }
-
-    setIsLoading(true);
-    try {
-      const res = await verifyOtpCode(cleanPhone, otpCode.trim());
-      if (!res.success) {
-        showToast(res.error || 'Invalid OTP', 'error');
-        return;
-      }
       await resolvePhoneAndProceed(cleanPhone);
     } finally {
       setIsLoading(false);
@@ -462,14 +434,14 @@ export const AuthScreen: React.FC = () => {
             </motion.div>
           )}
 
-          {/* ── STEP 2A: Phone Number ── */}
+          {/* ── STEP 2: Phone Number (No OTP) ── */}
           {step === 'phone' && (
             <motion.form
               key="phone"
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -20 }}
-              onSubmit={handleSendOtp}
+              onSubmit={handleContinueWithPhone}
               className="space-y-5"
             >
               {googleEmail && (
@@ -489,7 +461,9 @@ export const AuthScreen: React.FC = () => {
 
               <div>
                 <h2 className="text-2xl font-extrabold text-primary">{t('auth.phone_title')}</h2>
-                <p className="text-sm font-semibold text-secondary mt-1">{t('auth.phone_subtitle')}</p>
+                <p className="text-sm font-semibold text-secondary mt-1">
+                  તમારો 10 અંકનો મોબાઇલ નંબર દાખલ કરો
+                </p>
               </div>
 
               <div>
@@ -511,6 +485,13 @@ export const AuthScreen: React.FC = () => {
                     autoFocus
                   />
                 </div>
+                <p className="mt-2.5 text-xs font-semibold text-amber-900 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 leading-relaxed">
+                  📌 નોંધ: આ ફોન નંબરનો ઉપયોગ આગળના સંપર્ક માટે કરવામાં આવશે.
+                  <br />
+                  <span className="text-[11px] text-amber-800">
+                    (Note: This phone number will be used for further communication.)
+                  </span>
+                </p>
               </div>
 
               <Button
@@ -521,58 +502,8 @@ export const AuthScreen: React.FC = () => {
                 leftIcon={<Phone className="w-5 h-5" />}
                 rightIcon={<ArrowRight className="w-6 h-6" />}
               >
-                {t('auth.send_otp', 'OTP મોકલો (Send OTP)')}
+                {t('auth.continue', 'આગળ વધો (Continue)')}
               </Button>
-            </motion.form>
-          )}
-
-          {/* ── STEP 2B: Verify OTP ── */}
-          {step === 'otp' && (
-            <motion.form
-              key="otp"
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -20 }}
-              onSubmit={handleVerifyOtp}
-              className="space-y-5"
-            >
-              <div>
-                <h2 className="text-2xl font-extrabold text-primary">
-                  {t('auth.verify_otp_title', 'OTP ચકાસો (Verify OTP)')}
-                </h2>
-                <p className="text-sm font-semibold text-secondary mt-1">
-                  +91 {phoneNumber} પર આવેલ 6-અંકનો કોડ દાખલ કરો
-                </p>
-              </div>
-
-              <input
-                type="tel"
-                inputMode="numeric"
-                maxLength={6}
-                value={otpCode}
-                onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ''))}
-                placeholder="123456"
-                className="w-full px-4 py-4 rounded-2xl bg-gray-50 border-2 border-gray-200 text-center text-2xl font-extrabold tracking-[0.4em] text-primary focus:border-primary focus:bg-white focus:outline-none"
-                autoFocus
-              />
-
-              <Button
-                variant="primary"
-                size="xl"
-                type="submit"
-                isLoading={isLoading}
-                rightIcon={<ArrowRight className="w-6 h-6" />}
-              >
-                {t('auth.verify_continue', 'ચકાસો અને આગળ વધો')}
-              </Button>
-
-              <button
-                type="button"
-                onClick={() => setStep('phone')}
-                className="w-full text-center text-xs font-bold text-secondary hover:text-primary py-1"
-              >
-                ← નંબર બદલો (Change Number)
-              </button>
             </motion.form>
           )}
 
