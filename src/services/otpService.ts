@@ -16,6 +16,10 @@ export async function signInWithGoogleAuth(): Promise<{
   error?: string;
 }> {
   try {
+    if (!auth) {
+      return { success: false, error: 'Firebase Auth is not configured (missing VITE_FIREBASE_API_KEY).' };
+    }
+
     if (Capacitor.isNativePlatform()) {
       const res = await FirebaseAuthentication.signInWithGoogle();
       const idToken = res.credential?.idToken;

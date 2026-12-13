@@ -6,7 +6,7 @@ import { getAnalytics, isSupported, Analytics } from 'firebase/analytics';
 const env = (import.meta as unknown as { env?: Record<string, string | undefined> }).env ?? {};
 
 export const firebaseConfig = {
-  apiKey: env.VITE_FIREBASE_API_KEY || '',
+  apiKey: (env.VITE_FIREBASE_API_KEY || '').trim(),
   authDomain: env.VITE_FIREBASE_AUTH_DOMAIN || 'digital-labour-naka.firebaseapp.com',
   projectId: env.VITE_FIREBASE_PROJECT_ID || 'digital-labour-naka',
   storageBucket: env.VITE_FIREBASE_STORAGE_BUCKET || 'digital-labour-naka.firebasestorage.app',
@@ -22,17 +22,35 @@ export const ADMIN_EMAILS: string[] = (
   .map((e) => e.trim().toLowerCase())
   .filter(Boolean);
 
-export const app: FirebaseApp = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
-export const auth: Auth = getAuth(app);
-export const db: Firestore = getFirestore(app);
+export const isFirebaseConfigured = Boolean(firebaseConfig.apiKey);
+
+let appInstance: FirebaseApp | null = null;
+let authInstance: Auth | null = null;
+let dbInstance: Firestore | null = null;
+
+if (isFirebaseConfigured) {
+  try {
+    appInstance = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
+    authInstance = getAuth(appInstance);
+    dbInstance = getFirestore(appInstance);
+  } catch (err) {
+    console.warn('[Firebase] Initialization skipped:', err);
+  }
+} else {
+  console.warn('[Firebase] VITE_FIREBASE_API_KEY is not set; running in offline/local mode.');
+}
+
+export const app: FirebaseApp | null = appInstance;
+export const auth: Auth | null = authInstance;
+export const db: Firestore | null = dbInstance;
 
 let analyticsInstance: Analytics | null = null;
 export async function initFirebaseAnalytics(): Promise<Analytics | null> {
-  if (analyticsInstance) return analyticsInstance;
+  if (analyticsInstance || !appInstance) return analyticsInstance;
   if (typeof window === 'undefined') return null;
   try {
     if (await isSupported()) {
-      analyticsInstance = getAnalytics(app);
+      analyticsInstance = getAnalytics(appInstance);
       return analyticsInstance;
     }
   } catch {

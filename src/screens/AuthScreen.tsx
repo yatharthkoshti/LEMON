@@ -94,7 +94,7 @@ export const AuthScreen: React.FC = () => {
 
       await Promise.allSettled([
         saveRecordToCloud(role === 'worker' ? 'workers' : 'posters', updatedPrimary),
-        uid
+        db && uid
           ? setDoc(
               doc(db, 'users', uid),
               {
@@ -110,18 +110,20 @@ export const AuthScreen: React.FC = () => {
               { merge: true }
             )
           : Promise.resolve(),
-        setDoc(
-          doc(db, 'phoneIndex', cleanPhone),
-          {
-            uid: uid || record?.firebaseUid || '',
-            role: role === 'job_poster' ? 'poster' : 'worker',
-            ...(workerId ? { workerId } : {}),
-            ...(posterId ? { posterId } : {}),
-            associatedEmails,
-            updatedAt: new Date().toISOString()
-          },
-          { merge: true }
-        )
+        db
+          ? setDoc(
+              doc(db, 'phoneIndex', cleanPhone),
+              {
+                uid: uid || record?.firebaseUid || '',
+                role: role === 'job_poster' ? 'poster' : 'worker',
+                ...(workerId ? { workerId } : {}),
+                ...(posterId ? { posterId } : {}),
+                associatedEmails,
+                updatedAt: new Date().toISOString()
+              },
+              { merge: true }
+            )
+          : Promise.resolve()
       ]);
 
       return updatedPrimary;
