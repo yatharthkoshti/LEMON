@@ -26,7 +26,7 @@ import { signInWithGoogleAuth } from '../services/otpService';
 import { ADMIN_EMAILS, db } from '../config/firebase';
 import { doc, setDoc } from 'firebase/firestore';
 
-type AuthStep = 'google' | 'phone' | 'role' | 'photo';
+type AuthStep = 'phone' | 'role' | 'photo';
 
 export const AuthScreen: React.FC = () => {
   const { t } = useTranslation();
@@ -53,7 +53,7 @@ export const AuthScreen: React.FC = () => {
     posters
   } = useAppStore();
 
-  const [step, setStep] = useState<AuthStep>(googleEmail ? 'phone' : 'google');
+  const [step, setStep] = useState<AuthStep>('phone');
   const [phoneNumber, setPhoneNumber] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
@@ -401,42 +401,7 @@ export const AuthScreen: React.FC = () => {
       {/* Main Card */}
       <div className="bg-card rounded-4xl p-6 sm:p-8 border border-gray-100 shadow-soft-lg my-auto">
         <AnimatePresence mode="wait">
-          {/* ── STEP 1: Google Sign-In ── */}
-          {step === 'google' && (
-            <motion.div
-              key="google"
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: 20 }}
-              className="space-y-6"
-            >
-              <div>
-                <h2 className="text-2xl font-extrabold text-primary">
-                  {t('auth.google_title', 'Google એકાઉન્ટથી સાઇન ઇન કરો')}
-                </h2>
-                <p className="text-sm font-semibold text-secondary mt-1">
-                  {t(
-                    'auth.google_subtitle',
-                    'તમારી ઓળખ સુરક્ષિત રાખવા માટે પહેલા Google થી લોગિન કરો'
-                  )}
-                </p>
-              </div>
-
-              <Button
-                variant="primary"
-                size="xl"
-                type="button"
-                onClick={handleGoogleSignIn}
-                isLoading={isLoading}
-                leftIcon={<Mail className="w-5 h-5" />}
-                rightIcon={<ArrowRight className="w-5 h-5" />}
-              >
-                {t('auth.continue_google', 'Continue with Google')}
-              </Button>
-            </motion.div>
-          )}
-
-          {/* ── STEP 2: Phone Number (No OTP) ── */}
+          {/* ── STEP 1: Phone Number (No Google Sign-In / No OTP) ── */}
           {step === 'phone' && (
             <motion.form
               key="phone"

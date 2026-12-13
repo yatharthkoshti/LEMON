@@ -1,12 +1,12 @@
 {
-  "version": "1.9.1",
-  "buildNumber": 11,
+  "version": "2.0.0",
+  "buildNumber": 12,
   "mandatory": false,
   "title": "Digital Labour Naka Update Available",
   "titleGu": "ડિજિટલ લેબર નાકા નવું વર્ઝન ઉપલબ્ધ છે!",
-  "releaseNotes": "• Security hardening: removed client-side AWS key references\n• Verified live ap-south-1 backend connectivity",
-  "releaseNotesGu": "• સુરક્ષા અપડેટ અને લાઇવ બેકએન્ડ કનેક્શન",
-  "apkUrl": "https://smithaker10.github.io/LEMON/Digital-Labour-Naka.apk",
-  "websiteUrl": "https://smithaker10.github.io/LEMON/",
-  "updatedAt": "2026-12-08"
+  "releaseNotes": "• v2.0.0: Fixed launch screen, updated Digital Labour Naka icon padding, phone-first login, dynamic Nakas & unique UPI payment flow",
+  "releaseNotesGu": "• v2.0.0: સુધારેલ એપ લોગો, ફોન નંબર લોગિન, ડાયનેમિક નાકા અને નવી સુવિધાઓ",
+  "apkUrl": "https://yatharthkoshti.github.io/LEMON/Digital-Labour-Naka.apk",
+  "websiteUrl": "https://yatharthkoshti.github.io/LEMON/",
+  "updatedAt": "2026-12-13"
 }
