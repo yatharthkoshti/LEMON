@@ -48,32 +48,50 @@ export const isNewerVersion = (
   return false;
 };
 
-// Check version from GitHub repository, GitHub Pages, or AWS S3
+export const pickLatestVersion = (candidates: RemoteVersionInfo[]): RemoteVersionInfo | null => {
+  if (!candidates.length) return null;
+  let best = candidates[0];
+  for (let i = 1; i < candidates.length; i++) {
+    const c = candidates[i];
+    if (isNewerVersion(c.version, best.version, c.buildNumber, best.buildNumber)) {
+      best = c;
+    }
+  }
+  return best;
+};
+
+// Check both yatharthkoshti/LEMON and smithaker10/LEMON in parallel and pick whichever has the latest version
 export const fetchLatestVersion = async (): Promise<RemoteVersionInfo | null> => {
+  if (!isSelfUpdateEnabled()) return null;
+
   const ts = Date.now();
   const endpoints = [
-    `https://raw.githubusercontent.com/Smithaker10/LEMON/main/public/version.json?_nocache=${ts}`,
+    `https://raw.githubusercontent.com/yatharthkoshti/LEMON/main/public/version.json?_nocache=${ts}`,
+    `https://yatharthkoshti.github.io/LEMON/version.json?_nocache=${ts}`,
+    `https://raw.githubusercontent.com/smithaker10/LEMON/main/public/version.json?_nocache=${ts}`,
     `https://smithaker10.github.io/LEMON/version.json?_nocache=${ts}`,
     `./version.json?_nocache=${ts}`
   ];
 
-  for (const url of endpoints) {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 5000);
-    try {
-      const res = await fetch(url, { cache: 'no-store', signal: controller.signal });
-      if (res.ok) {
+  const results = await Promise.allSettled(
+    endpoints.map(async (url) => {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 5000);
+      try {
+        const res = await fetch(url, { cache: 'no-store', signal: controller.signal });
+        if (!res.ok) return null;
         const data = await res.json();
-        if (data && data.version) {
-          return data as RemoteVersionInfo;
-        }
+        return data && data.version ? (data as RemoteVersionInfo) : null;
+      } finally {
+        clearTimeout(timer);
       }
-    } catch {
-      // Try next endpoint
-    } finally {
-      clearTimeout(timer);
-    }
-  }
+    })
+  );
 
-  return null;
+  const valid = results
+    .filter((r): r is PromiseFulfilledResult<RemoteVersionInfo | null> => r.status === 'fulfilled')
+    .map((r) => r.value)
+    .filter((v): v is RemoteVersionInfo => Boolean(v));
+
+  return pickLatestVersion(valid);
 };
